@@ -24,9 +24,10 @@
     card.querySelector('.me-delete').addEventListener('click', async () => { const item = mediaFor(homeIndex)[mediaIndex]; if (item?.path && window.client) await window.client.storage.from(window.cfg?.bucket || 'project-media').remove([item.path]); mediaFor(homeIndex).splice(mediaIndex, 1); window.draw?.(); setTimeout(enhance, 0); });
     card.querySelectorAll('input,textarea,select').forEach((input) => input.addEventListener('input', () => syncCard(card, homeIndex, Number(card.dataset.mediaIndex))));
   }
-  function enhance() { document.querySelectorAll('.home').forEach((home, homeIndex) => { const grid = home.querySelector('.media'); if (!grid) return; [...grid.querySelectorAll('figure')].forEach((card, mediaIndex) => drawTools(card, mediaFor(homeIndex)[mediaIndex], homeIndex, mediaIndex)); }); }
+  function enhance() { document.querySelectorAll('.home').forEach((home, homeIndex) => { const grid = home.querySelector('.media'); if (!grid) return; [...grid.querySelectorAll('img,video')].forEach((mediaNode, mediaIndex) => { const card = mediaNode.closest('figure') || mediaNode.parentElement; if (!card || !mediaFor(homeIndex)[mediaIndex]) return; drawTools(card, mediaFor(homeIndex)[mediaIndex], homeIndex, mediaIndex); }); }); }
   function syncAll() { document.querySelectorAll('.home').forEach((home, homeIndex) => { [...home.querySelectorAll('.media figure')].forEach((card, mediaIndex) => syncCard(card, homeIndex, mediaIndex)); }); }
   const style = document.createElement('style'); style.textContent = '.media-editor-tools{display:grid;gap:5px;padding:8px;background:#fff;border-top:1px solid #d9d3c8;font-size:11px}.media-editor-tools input,.media-editor-tools textarea,.media-editor-tools select{width:100%;padding:6px;font:inherit}.media-editor-tools textarea{min-height:42px}.me-delete{background:#9b2c2c;color:white;border:0;padding:6px;cursor:pointer}.home .media figure{cursor:grab}.home .media figure:active{cursor:grabbing}'; document.head.appendChild(style);
   document.getElementById('save')?.addEventListener('click', syncAll, true);
-  let attempts = 0; state.timer = setInterval(() => { enhance(); if (++attempts > 20) clearInterval(state.timer); }, 300);
+  window.addEventListener('powerway:media-rendered', enhance);
+  let attempts = 0; state.timer = setInterval(() => { enhance(); if (++attempts > 40) clearInterval(state.timer); }, 500);
 })();

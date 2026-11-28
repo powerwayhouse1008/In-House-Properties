@@ -24,6 +24,8 @@
       document.getElementById('selectedHomes').innerHTML = (data.homes || []).map((h) => '<details class="home-card"><summary class="home-summary"><h4>' + (h.title || h.code) + ' <span class="badge">' + (data.status || 'Published') + '</span></h4><span>＋</span></summary><div class="home-detail"><small>' + (h.code || '') + ' · ' + (h.layout || '') + ' · ' + (h.size || h.area || '') + '</small><a class="btn" href="admin-project-editor.html?project=' + encodeURIComponent(slug) + '&unit=' + encodeURIComponent(h.code || '') + '">Sửa căn hộ</a></div></details>').join('');
       document.querySelectorAll('.project-item').forEach((el) => el.classList.toggle('active', el.dataset.project === slug));
     };
-    window.selectProject(Object.keys(projects)[0]);
+    const requested = new URLSearchParams(location.search).get('project');
+    const selected = requested && projects[requested] ? requested : (document.querySelector('.project-item.active')?.dataset.project && projects[document.querySelector('.project-item.active').dataset.project] ? document.querySelector('.project-item.active').dataset.project : Object.keys(projects)[0]);
+    window.selectProject(selected);
   } catch (error) { console.warn('Supabase dashboard sync failed', error); }
 })();
