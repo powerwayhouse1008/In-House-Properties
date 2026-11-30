@@ -18,13 +18,15 @@
 | Khu vực | File duy nhất | Vai trò |
 |---|---|---|
 | Trang chủ | `dist/index.html` | Hero, danh sách dự án, project dossiers full-screen, căn hộ, liên hệ |
-| Trang dự án | `dist/project.html` | Thông tin chung dự án và các căn hộ thuộc dự án |
+| Trang dự án | `dist/project.html` | Thông tin dự án + căn hộ đang chọn (`?unit=`), danh sách căn hộ thuộc dự án, xuất Zumen |
+| Zumen | `dist/zumen.html` | Bản in / PDF của một căn hộ, 5 ngôn ngữ qua `?lang=` |
 | Trang căn hộ public | `dist/residence-public.html` | Nội dung riêng của một căn hộ; không hiển thị mã căn |
-| Admin chính | `dist/admin-v3.html` | Route admin chính; hiện đang trỏ tới `admin-main.html` qua Vercel rewrite |
-| Admin runtime hiện tại | `dist/admin-main.html` | Quản lý dự án, căn hộ, sửa, thêm, copy, upload media, phân quyền |
+| Admin chính | `dist/admin-v3.html` | Dashboard: danh sách dự án / căn hộ đồng bộ từ Supabase (`admin-supabase-sync.js`); route `/admin` |
+| Trình sửa dự án | `dist/admin-project-editor.html` | Tạo / sửa dự án, căn hộ, media, dịch nội dung |
+| Đăng nhập | `dist/admin-login.html` | Prototype đăng nhập, chuyển tới `admin-v3.html` |
 | Tài khoản cũ/hỗ trợ | `dist/admin-accounts.html` | Chỉ giữ nếu cần tương thích; không tạo dashboard mới |
-| Form cũ/hỗ trợ | `dist/admin-project.html` | Chỉ giữ nếu cần tương thích; chức năng mới phải đưa vào `admin-main.html` |
-| Server local | `dist/server.js` | Chỉ dùng chạy local; không chứa dữ liệu CMS thật |
+| Redirect tương thích | `dist/admin.html`, `dist/admin-project.html`, `dist/residence.html`, `dist/residence-detail.html`, `dist/residence-premium.html` | Chỉ chuyển hướng tới file canonical; không thêm nội dung |
+| Server local | `dist/server.js` | Chạy local (`node dist/server.js`); mô phỏng rewrite của Vercel và `/api/supabase-config` từ biến môi trường |
 | Hosting | `vercel.json` | Output duy nhất là `dist/`; không thêm rewrite phụ nếu không cần |
 
 ## 3. Sơ đồ liên kết public
@@ -33,7 +35,9 @@
 dist/index.html
   ├── #projects                  danh sách dự án
   ├── #dossiers                  từng dự án dạng full-screen
-  │     └── project.html?project=<project-slug>
+  │     └── project.html?project=<project-slug>[&unit=<internal-code>]
+│           ├── residence-public.html?unit=…&project=…   (danh sách căn hộ)
+│           └── zumen.html?project=…&unit=…&lang=…       (xuất Zumen)
   ├── #homes                     danh sách căn hộ
   │     └── residence-public.html?unit=<internal-code>&project=<project-slug>
   └── #contact                   form/liên hệ
@@ -79,8 +83,8 @@ Home / Residence
 ## 5. Sơ đồ admin
 
 ```text
-admin-v3.html
-  └── rewrite tới admin-main.html
+admin-v3.html (/admin)
+  └── admin-project-editor.html
         ├── Projects
         │     ├── Tạo dự án
         │     │     ├── thông tin chung
@@ -130,8 +134,8 @@ Draft → Needs review → Published
   "buildCommand": null,
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/admin-v3.html", "destination": "/admin-main.html" },
-    { "source": "/(.*)", "destination": "/dist/$1" }
+    { "source": "/admin", "destination": "/admin-v3.html" },
+    { "source": "/admin-project.html", "destination": "/admin-project-editor.html" }
   ]
 }
 ```
@@ -139,7 +143,7 @@ Draft → Needs review → Published
 Sau mỗi lần sửa:
 
 1. Kiểm tra `git status` và chỉ có file đúng phạm vi.
-2. Kiểm tra link `/`, `/project.html`, `/residence-public.html`, `/admin-v3.html`.
+2. Kiểm tra link `/`, `/project.html`, `/residence-public.html`, `/zumen.html`, `/admin-v3.html`.
 3. Kiểm tra desktop/mobile.
 4. Kiểm tra VI / JA / EN / KO / 中文.
 5. Kiểm tra không lộ mã căn trên public.
