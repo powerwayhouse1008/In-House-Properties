@@ -19,6 +19,8 @@
 |---|---|---|
 | Trang chủ | `dist/index.html` | Hero, danh sách dự án, project dossiers full-screen, căn hộ, liên hệ |
 | Trang dự án | `dist/project.html` | Thông tin dự án + căn hộ đang chọn (`?unit=`), danh sách căn hộ thuộc dự án, xuất Zumen |
+| Ngôn ngữ public | `dist/site-i18n.js` | Ngôn ngữ chung (`powerway-lang`), dữ liệu mẫu 5 ngôn ngữ cho index / residence-public |
+| Ngôn ngữ admin | `dist/admin-ui-i18n.js` | Từ điển giao diện admin, tự thêm nút đổi ngôn ngữ cho trang chưa có |
 | Zumen | `dist/zumen.html` | Bản in / PDF của một căn hộ, 5 ngôn ngữ qua `?lang=` |
 | Trang căn hộ public | `dist/residence-public.html` | Nội dung riêng của một căn hộ; không hiển thị mã căn |
 | Admin chính | `dist/admin-v3.html` | Dashboard: danh sách dự án / căn hộ đồng bộ từ Supabase (`admin-supabase-sync.js`); route `/admin` |
