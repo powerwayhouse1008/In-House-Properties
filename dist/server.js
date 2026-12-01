@@ -38,6 +38,15 @@ http.createServer((req, res) => {
     }));
   }
 
+  // Local stand-in for api/admin-sync.js (same environment variables as on Vercel).
+  if (requested === '/api/admin-sync') {
+    const reply = (code, body) => { res.writeHead(code, {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store'}); res.end(JSON.stringify(body)); };
+    const shim = { setHeader() {}, status(code) { return { json: (body) => reply(code, body) }; } };
+    return import(require('url').pathToFileURL(path.join(root, '..', 'api', 'admin-sync.js')).href)
+      .then((m) => m.default(req, shim))
+      .catch((e) => reply(500, { ok: false, error: e.message }));
+  }
+
   const relative = rewrites[requested] || requested.replace(/^\/+/, '');
   const file = path.resolve(root, relative);
 

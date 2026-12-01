@@ -26,7 +26,9 @@
 | Trang căn hộ public | `dist/residence-public.html` | Nội dung riêng của một căn hộ; không hiển thị mã căn |
 | Admin chính | `dist/admin-v3.html` | Dashboard: danh sách dự án / căn hộ đồng bộ từ Supabase (`admin-supabase-sync.js`); route `/admin` |
 | Trình sửa dự án | `dist/admin-project-editor.html` | Tạo / sửa dự án, căn hộ, media, dịch nội dung |
-| Đăng nhập | `dist/admin-login.html` | Prototype đăng nhập, chuyển tới `admin-v3.html` |
+| Đăng nhập | `dist/admin-login.html` | Đăng nhập email + mật khẩu bằng Supabase Auth, rồi quay lại trang `?next=` (mặc định `admin-v3.html`) |
+| Tài khoản admin | `api/admin-sync.js` | Đồng bộ tài khoản từ biến môi trường Vercel sang Supabase Auth |
+| Chặn trang admin | `dist/admin-auth.js` | Nạp trong `<head>` của mọi trang admin; chưa đăng nhập thì chuyển tới `admin-login.html`; thêm nút Đăng xuất |
 | Tài khoản cũ/hỗ trợ | `dist/admin-accounts.html` | Chỉ giữ nếu cần tương thích; không tạo dashboard mới |
 | Redirect tương thích | `dist/admin.html`, `dist/admin-project.html`, `dist/residence.html`, `dist/residence-detail.html`, `dist/residence-premium.html` | Chỉ chuyển hướng tới file canonical; không thêm nội dung |
 | Server local | `dist/server.js` | Chạy local (`node dist/server.js`); mô phỏng rewrite của Vercel và `/api/supabase-config` từ biến môi trường |
@@ -135,7 +137,16 @@ Draft → Needs review → Published
 - Biến môi trường Vercel: `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TRANSLATE_ADMIN_KEY` (mã admin nhập một lần, lưu trong trình duyệt).
 - Trang công khai chọn `i18n[lang]`; VI/KO chưa có bản dịch thì hiện EN, sau đó là bản gốc.
 
-## 9. Video và hình ảnh
+## 9. Đăng nhập admin
+
+- Tài khoản admin khai báo trong biến môi trường Vercel: `ADMIN_EMAIL` + `ADMIN_PASSWORD`, thêm nhiều tài khoản bằng `ADMIN_ACCOUNTS` (`email:mật-khẩu`, mỗi dòng một tài khoản). Cần thêm `SUPABASE_SERVICE_ROLE_KEY`. Sửa biến xong phải Redeploy.
+- Mỗi lần đăng nhập, trang login gọi `/api/admin-sync` (`api/admin-sync.js`) để tạo / đổi mật khẩu / xóa user Supabase Auth cho khớp với Vercel, rồi mới đăng nhập bằng Supabase. Chỉ user có `app_metadata.source = vercel` bị thay đổi.
+- Vẫn có thể tạo user trực tiếp trong Supabase → Authentication → Users; tắt "Allow new users to sign up".
+- Mọi trang admin mới phải có `<script src="admin-auth.js"></script>` ngay sau `<title>`.
+- `admin-auth.js` chỉ ẩn giao diện; dữ liệu được bảo vệ bằng RLS trong `docs/ADMIN_AUTH.sql` (chỉ `authenticated` được ghi `cms_projects` và bucket `project-media`).
+- Trang `admin-accounts.html` vẫn là prototype lưu local, chưa tạo user Supabase thật.
+
+## 10. Video và hình ảnh
 
 - Video public dùng `muted`, `loop`, `playsinline`, `preload="none"`.
 - `IntersectionObserver` tải video khi sắp vào viewport và pause khi ra khỏi viewport.
@@ -143,7 +154,7 @@ Draft → Needs review → Published
 - Project dùng media chung; Home dùng media riêng.
 - Không hard-code thêm media ở nhiều trang; dữ liệu media phải thuộc Project hoặc Home tương ứng.
 
-## 10. Vercel và kiểm tra sau sửa
+## 11. Vercel và kiểm tra sau sửa
 
 `vercel.json` phải giữ:
 
