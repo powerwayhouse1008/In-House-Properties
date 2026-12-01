@@ -21,6 +21,7 @@
 | Trang dự án | `dist/project.html` | Thông tin dự án + căn hộ đang chọn (`?unit=`), danh sách căn hộ thuộc dự án, xuất Zumen |
 | Ngôn ngữ public | `dist/site-i18n.js` | Ngôn ngữ chung (`powerway-lang`), dữ liệu mẫu 5 ngôn ngữ cho index / residence-public |
 | Ngôn ngữ admin | `dist/admin-ui-i18n.js` | Từ điển giao diện admin, tự thêm nút đổi ngôn ngữ cho trang chưa có |
+| Mục nổi bật / xem trước | `dist/story.js` | Dùng chung cho `project.html` và `residence-public.html`: các mục nổi bật (overlay / split), bản xem trước `?preview=1`, kiểm tra công bố |
 | Zumen | `dist/zumen.html` | Bản in / PDF của một căn hộ, 5 ngôn ngữ qua `?lang=` |
 | Trang căn hộ public | `dist/residence-public.html` | Nội dung riêng của một căn hộ; không hiển thị mã căn |
 | Admin chính | `dist/admin-v3.html` | Dashboard: danh sách dự án / căn hộ đồng bộ từ Supabase (`admin-supabase-sync.js`); route `/admin` |
@@ -118,7 +119,14 @@ Draft → Needs review → Published
 - Viewer không được sửa hoặc đăng.
 - Copy căn hộ luôn tạo bản mới ở trạng thái `Draft` và phải có mã căn mới.
 
-## 7. Video và hình ảnh
+## 7. Công bố, mục nổi bật và xem trước
+
+- `status: 'Published'` giữ cho dòng `cms_projects` đọc được bằng key công khai (RLS); việc hiện/ẩn ngoài trang công khai do công tắc `public` (dự án và từng căn) quyết định. `public: false` → không hiện ở trang chủ, trang dự án, trang căn hộ.
+- Media: `hero` = ảnh/video bìa đầu trang (một cái mỗi dự án / mỗi căn); `featured` = mục nổi bật, mỗi mục là một phần có tiêu đề lớn, chọn được nhiều; layout `overlay` (media làm nền) hoặc `split` (media một bên). Media không nổi bật nằm trong bộ sưu tập dưới mục nổi bật phía trên. Dữ liệu mới có `flagsVersion: 2`.
+- Nút "Xem trước" trong admin ghi bản nháp vào `localStorage['powerway-preview']` và mở trang với `?preview=1`; trang không có `?preview=1` không bao giờ dùng bản nháp.
+- Admin lưu bằng `update` cho dự án đã có (key công khai được update, không được insert).
+
+## 8. Video và hình ảnh
 
 - Video public dùng `muted`, `loop`, `playsinline`, `preload="none"`.
 - `IntersectionObserver` tải video khi sắp vào viewport và pause khi ra khỏi viewport.
@@ -126,7 +134,7 @@ Draft → Needs review → Published
 - Project dùng media chung; Home dùng media riêng.
 - Không hard-code thêm media ở nhiều trang; dữ liệu media phải thuộc Project hoặc Home tương ứng.
 
-## 8. Vercel và kiểm tra sau sửa
+## 9. Vercel và kiểm tra sau sửa
 
 `vercel.json` phải giữ:
 
