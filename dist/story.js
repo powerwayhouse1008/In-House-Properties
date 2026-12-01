@@ -76,7 +76,7 @@
   function badge() { if (!PREVIEW || document.querySelector('.pw-preview-badge')) return; const b = document.createElement('div'); b.className = 'pw-preview-badge'; b.textContent = label(0); document.body.appendChild(b); }
   /* Published = project row Published and not switched off; a residence additionally needs its own switch on. */
   const isPublic = (p, h) => (!p || (p.status === 'Published' && p.public !== false)) && (!h || (h.public !== false && !['Draft', 'Hidden', 'Needs review'].includes(h.status)));
-  function unpublished(el) { el.innerHTML = `<section class="pw-unpublished"><div><p>${esc(label(1))}</p><p><a href="index.html">${esc(label(2))}</a></p></div></section>`; }
+  function unpublished(el) { document.title = 'POWERWAY'; el.innerHTML = `<section class="pw-unpublished"><div><p>${esc(label(1))}</p><p><a href="index.html">${esc(label(2))}</a></p></div></section>`; }
 
   window.PW_STORY = { esc, isVideo, list, projectMedia, isV2, isHero, blocks, mount, PREVIEW, PREVIEW_KEY, readPreview, badge, isPublic, unpublished };
 })();
