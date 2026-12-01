@@ -30,6 +30,7 @@
 | Tài khoản cũ/hỗ trợ | `dist/admin-accounts.html` | Chỉ giữ nếu cần tương thích; không tạo dashboard mới |
 | Redirect tương thích | `dist/admin.html`, `dist/admin-project.html`, `dist/residence.html`, `dist/residence-detail.html`, `dist/residence-premium.html` | Chỉ chuyển hướng tới file canonical; không thêm nội dung |
 | Server local | `dist/server.js` | Chạy local (`node dist/server.js`); mô phỏng rewrite của Vercel và `/api/supabase-config` từ biến môi trường |
+| Dịch tự động | `api/translate-project.js`, `api/_translate-core.js` | Dịch dự án / căn sang 5 ngôn ngữ với bộ nhớ dịch; xem mục 8 |
 | Hosting | `vercel.json` | Output duy nhất là `dist/`; không thêm rewrite phụ nếu không cần |
 
 ## 3. Sơ đồ liên kết public
@@ -126,7 +127,15 @@ Draft → Needs review → Published
 - Nút "Xem trước" trong admin ghi bản nháp vào `localStorage['powerway-preview']` và mở trang với `?preview=1`; trang không có `?preview=1` không bao giờ dùng bản nháp.
 - Admin lưu bằng `update` cho dự án đã có (key công khai được update, không được insert).
 
-## 8. Video và hình ảnh
+## 8. Dịch tự động
+
+- Nút "Dịch tự động 5 ngôn ngữ" trong admin lưu dự án rồi gọi `/api/translate-project` lần lượt cho phần dự án và từng căn (model `claude-haiku-5-5`).
+- Bản gốc giữ ở trường chính (ngôn ngữ nguồn lưu ở `data.sourceLang`); bản dịch ở `obj.i18n[lang][field]`; `obj.i18n._src[field]` = sha1 bản gốc, nên chỉ trường có nội dung gốc thay đổi mới được dịch lại.
+- Bộ nhớ dịch `translation_memory` (mỗi câu × ngôn ngữ một dòng, dùng chung mọi dự án) và thuật ngữ `translation_glossary`: tạo bằng `docs/TRANSLATION_MEMORY.sql`. Bản dịch có sẵn (EN/ZH từ đối tác) được nạp vào bộ nhớ với `origin = import`; dòng `human` luôn được ưu tiên.
+- Biến môi trường Vercel: `ANTHROPIC_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TRANSLATE_ADMIN_KEY` (mã admin nhập một lần, lưu trong trình duyệt).
+- Trang công khai chọn `i18n[lang]`; VI/KO chưa có bản dịch thì hiện EN, sau đó là bản gốc.
+
+## 9. Video và hình ảnh
 
 - Video public dùng `muted`, `loop`, `playsinline`, `preload="none"`.
 - `IntersectionObserver` tải video khi sắp vào viewport và pause khi ra khỏi viewport.
@@ -134,7 +143,7 @@ Draft → Needs review → Published
 - Project dùng media chung; Home dùng media riêng.
 - Không hard-code thêm media ở nhiều trang; dữ liệu media phải thuộc Project hoặc Home tương ứng.
 
-## 9. Vercel và kiểm tra sau sửa
+## 10. Vercel và kiểm tra sau sửa
 
 `vercel.json` phải giữ:
 
